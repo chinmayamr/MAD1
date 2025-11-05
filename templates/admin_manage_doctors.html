@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container">
+    <h1 class="fw-bold mb-4">Manage Doctors</h1>
+
+    <!-- Add New Doctor Form -->
+    <div class="card shadow-sm border-0 rounded-4 mb-5">
+        <div class="card-header bg-primary text-white rounded-top-4">
+            <h4 class="mb-0 fw-semibold">Add New Doctor</h4>
+        </div>
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('admin_manage_doctors') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control rounded-3" id="name" name="name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="specialization_id" class="form-label">Specialization</label>
+                        <select class="form-select rounded-3" id="specialization_id" name="specialization_id" required>
+                            <option value="" disabled selected>Select department</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="username" class="form-label">Username (for login)</label>
+                        <input type="text" class="form-control rounded-3" id="username" name="username" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Temporary Password</label>
+                        <input type="password" class="form-control rounded-3" id="password" name="password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary rounded-3 fw-semibold mt-4">Add Doctor</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Doctors List -->
+    <h3 class="fw-bold mb-3">Existing Doctors</h3>
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="p-3">ID</th>
+                        <th scope="col" class="p-3">Name</th>
+                        <th scope="col" class="p-3">Username</th>
+                        <th scope="col" class="p-3">Specialization</th>
+                        <th scope="col" class="p-3">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for doctor in doctors %}
+                    <tr>
+                        <td class="p-3">{{ doctor.id }}</td>
+                        <td class="p-3">{{ doctor.name }}</td>
+                        <td class="p-3">{{ doctor.user.username }}</td>
+                        <td class="p-3">{{ doctor.specialization.name }}</td>
+                        <td class="p-3">
+                            <!-- Edit Button (triggers modal) -->
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-3" data-bs-toggle="modal" data-bs-target="#editDoctorModal-{{ doctor.id }}">
+                                Edit
+                            </button>
+                            <!-- Delete Form -->
+                            <form action="{{ url_for('admin_delete_doctor', doc_id=doctor.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this doctor? This action cannot be undone.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <!-- Edit Doctor Modal -->
+                    <div class="modal fade" id="editDoctorModal-{{ doctor.id }}" tabindex="-1" aria-labelledby="editDoctorModalLabel-{{ doctor.id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content rounded-4">
+                                <form method="POST" action="{{ url_for('admin_edit_doctor', doc_id=doctor.id) }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editDoctorModalLabel-{{ doctor.id }}">Edit {{ doctor.name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label for="name-{{ doctor.id }}" class="form-label">Full Name</label>
+                                            <input type="text" class="form-control rounded-3" id="name-{{ doctor.id }}" name="name" value="{{ doctor.name }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="username-{{ doctor.id }}" class="form-label">Username</label>
+                                            <input type="text" class="form-control rounded-3" id="username-{{ doctor.id }}" name="username" value="{{ doctor.user.username }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="specialization_id-{{ doctor.id }}" class="form-label">Specialization</label>
+                                            <select class="form-select rounded-3" id="specialization_id-{{ doctor.id }}" name="specialization_id" required>
+                                                {% for dept in departments %}
+                                                <option value="{{ dept.id }}" {% if dept.id == doctor.specialization_id %}selected{% endif %}>{{ dept.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <small class="text-muted">Password can be reset by the doctor.</small>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Close</button>
+                                        <button type="submit" class="btn btn-primary rounded-3">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center p-4">No doctors found.</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
